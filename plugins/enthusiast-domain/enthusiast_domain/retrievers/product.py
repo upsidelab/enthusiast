@@ -6,6 +6,7 @@ from langchain_core.prompts import PromptTemplate
 
 from enthusiast_domain.models import Product
 from enthusiast_domain.retrievers.retriever_sql_execution_error import RetrieverSQLExecutionError
+from enthusiast_domain.retrievers.retriever_sql_permission_error import RetrieverSQLPermissionError
 from enthusiast_domain.retrievers.sql_validator import SQLValidator
 
 PRODUCT_TABLE_NAME = "enthusiast_domain_product"
@@ -60,6 +61,11 @@ class ProductRetriever:
     def find_products_matching_query(self, user_query: str) -> list[Product]:
         agent_where_clause = self._build_where_clause_for_query(user_query)
         where_conditions = [f"dataset_id = {self.data_set_id}"]
+        if agent_where_clause:
+            try:
+                self._sql_validator.raise_if_where_clause_not_allowed(agent_where_clause)
+            except RetrieverSQLPermissionError:
+                agent_where_clause = ""
         if agent_where_clause:
             where_conditions.append(agent_where_clause)
 

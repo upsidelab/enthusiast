@@ -1,6 +1,5 @@
 import logging
 import re
-import urllib.parse
 
 import requests
 from enthusiast_domain_common.interfaces import DocumentSourcePlugin
@@ -51,7 +50,7 @@ class WordpressDocumentSource(DocumentSourcePlugin):
         return ""
 
     def _posts_url(self):
-        return urllib.parse.urljoin(self.CONFIGURATION_ARGS.base_url, "wp-json/wp/v2/posts")
+        return f"{self.CONFIGURATION_ARGS.base_url.rstrip('/')}/wp-json/wp/v2/posts"
 
     def _create_http_session(self):
         session = requests.Session()

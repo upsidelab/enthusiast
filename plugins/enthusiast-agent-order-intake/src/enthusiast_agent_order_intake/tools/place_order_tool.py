@@ -36,8 +36,8 @@ class PlaceOrderTool(BaseLLMTool):
             return "The user needs to configure an ecommerce platform connector first"
 
         try:
-            product_ids_list = product_ids.split(",")
-            quantities_list = quantities.split(",")
+            product_ids_list = [product_id.strip() for product_id in product_ids.split(",")]
+            quantities_list = [quantity.strip() for quantity in quantities.split(",")]
             order_id = ecommerce_platform_connector.create_order_with_items(list(zip(product_ids_list, quantities_list)))
             admin_url = ecommerce_platform_connector.get_admin_url_for_order_id(order_id)
             if self.injector and self.injector.tool_scratchpad:

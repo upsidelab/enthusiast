@@ -37,9 +37,7 @@ class SolidusProductSource(ProductSourcePlugin):
             price=float(solidus_product.get("price")),
             properties=self.get_properties(solidus_product.get("product_properties")),
             categories=str(
-                [taxon.get("name") for taxon in solidus_product.get("classifications", {}).get("taxon", [])]
-                if solidus_product.get("collection")
-                else []
+                [classification["taxon"]["name"] for classification in solidus_product.get("classifications") or []]
             ),
         )
 
